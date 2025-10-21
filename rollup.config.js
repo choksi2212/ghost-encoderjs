@@ -10,7 +10,8 @@ export default [
       file: 'dist/ghostencoder.js',
       format: 'umd',
       name: 'GhostEncoder',
-      sourcemap: true
+      sourcemap: true,
+      exports: 'named'
     },
     plugins: [
       resolve(),

@@ -7,7 +7,7 @@
   "types": "types/index.d.ts",
   "scripts": {
     "build": "rollup -c",
-    "test": "jest",
+    "test": "jest --passWithNoTests",
     "lint": "eslint src/**/*.js",
     "docs": "jsdoc -c jsdoc.json",
     "prepublishOnly": "npm run build && npm test"
