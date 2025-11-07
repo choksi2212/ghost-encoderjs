@@ -317,21 +317,27 @@ export class GhostEncoder {
         epochLoss += loss;
         numBatches++;
         
-        // Backward pass (simplified - update only Dense layers)
+        const backpropLayer = (layer, grad) => {
+          if (layer instanceof Dense || layer instanceof BatchNormalization) {
+            return layer.backward(grad, this.learningRate);
+          }
+          if (layer instanceof Dropout) {
+            return layer.backward(grad);
+          }
+          if (layer instanceof ResidualBlock) {
+            return layer.backward(grad, this.learningRate);
+          }
+          return grad;
+        };
+
         let gradient = batch.subtract(reconstructed).multiply(-2 / batch.size);
-        
-        // Backpropagate through decoder
+
         for (let j = this.decoder.length - 1; j >= 0; j--) {
-          if (this.decoder[j] instanceof Dense) {
-            gradient = this.decoder[j].backward(gradient, this.learningRate);
-          }
+          gradient = backpropLayer(this.decoder[j], gradient);
         }
-        
-        // Backpropagate through encoder
+
         for (let j = this.encoder.length - 1; j >= 0; j--) {
-          if (this.encoder[j] instanceof Dense) {
-            gradient = this.encoder[j].backward(gradient, this.learningRate);
-          }
+          gradient = backpropLayer(this.encoder[j], gradient);
         }
       }
       

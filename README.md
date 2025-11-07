@@ -564,20 +564,12 @@ MIT © Ghost Key Team
 
 ## 📞 Support
 
-- 📧 Email: support@ghostkey.io
-- 💬 Discord: [Join our community](https://discord.gg/ghostkey)
-- 🐛 Issues: [GitHub Issues](https://github.com/ghostkey/ghostencoder/issues)
-- 📖 Docs: [Full Documentation](https://ghostencoder.io/docs)
+- 📧 Email: manaschoksiwork@gmail.com
 
 ## 🔗 Links
 
 - [NPM Package](https://www.npmjs.com/package/ghostencoder)
-- [GitHub Repository](https://github.com/ghostkey/ghostencoder)
-- [Documentation](https://ghostencoder.io/docs)
-- [Examples](https://ghostencoder.io/examples)
-- [API Reference](https://ghostencoder.io/api)
-- [Research Paper](https://ghostencoder.io/paper)
-
+- [GitHub Repository](https://github.com/choksi2212/ghost-encoderjs)
 ---
 
 Made with ❤️ by the Ghost Key Team

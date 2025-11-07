@@ -138,6 +138,8 @@ export class BatchNormalization {
     this.normalized = null;
     this.mean = null;
     this.variance = null;
+    this.gammaGradients = Tensor.zeros([numFeatures]);
+    this.betaGradients = Tensor.zeros([numFeatures]);
   }
 
   /**
@@ -196,6 +198,70 @@ export class BatchNormalization {
     
     return new Tensor(output, input.shape);
   }
+
+  /**
+   * Backward pass
+   */
+  backward(outputGradient, learningRate) {
+    const [batchSize, features] = outputGradient.shape;
+    const gradData = outputGradient.data;
+    const inputData = this.input.data;
+    const meanData = this.mean.data;
+    const varianceData = this.variance.data;
+    const normalizedData = this.normalized.data;
+    const gammaData = this.gamma.data;
+
+    const gammaGrad = new Float32Array(features);
+    const betaGrad = new Float32Array(features);
+    const dx = new Float32Array(outputGradient.size);
+
+    for (let j = 0; j < features; j++) {
+      let dgamma = 0;
+      let dbeta = 0;
+      for (let i = 0; i < batchSize; i++) {
+        const idx = i * features + j;
+        const grad = gradData[idx];
+        dgamma += grad * normalizedData[idx];
+        dbeta += grad;
+      }
+      gammaGrad[j] = dgamma;
+      betaGrad[j] = dbeta;
+    }
+
+    const invBatch = 1 / batchSize;
+
+    for (let j = 0; j < features; j++) {
+      const invStd = 1 / Math.sqrt(varianceData[j] + this.epsilon);
+      let sumDxhat = 0;
+      let sumDxhatXm = 0;
+
+      for (let i = 0; i < batchSize; i++) {
+        const idx = i * features + j;
+        const xm = inputData[idx] - meanData[j];
+        const dxhat = gradData[idx] * gammaData[j];
+        sumDxhat += dxhat;
+        sumDxhatXm += dxhat * xm;
+      }
+
+      const coeff = sumDxhat * invBatch;
+      const coeff2 = sumDxhatXm * invBatch * invStd * invStd;
+
+      for (let i = 0; i < batchSize; i++) {
+        const idx = i * features + j;
+        const xm = inputData[idx] - meanData[j];
+        const dxhat = gradData[idx] * gammaData[j];
+        dx[idx] = invStd * (dxhat - coeff - xm * coeff2);
+      }
+    }
+
+    this.gamma = this.gamma.subtract(new Tensor(gammaGrad, [features]).multiply(learningRate));
+    this.beta = this.beta.subtract(new Tensor(betaGrad, [features]).multiply(learningRate));
+
+    this.gammaGradients = new Tensor(gammaGrad, [features]);
+    this.betaGradients = new Tensor(betaGrad, [features]);
+
+    return new Tensor(dx, outputGradient.shape);
+  }
 }
 
 /**
@@ -232,6 +298,9 @@ export class Dropout {
    * Backward pass
    */
   backward(outputGradient) {
+    if (!this.mask) {
+      return outputGradient;
+    }
     return outputGradient.multiply(this.mask);
   }
 }
